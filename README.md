@@ -1,15 +1,28 @@
 # Mini Dev Team Workbench
 
-A localhost, desktop-style workbench for running a small team of AI agents (Architect,
-Driver/Coder, QA/Tester, Reviewer) side by side in resizable panes, with the human able
-to pause, redirect or approve their work.
+A localhost, desktop-style workbench: a UI and orchestration scaffold. It is **UI and
+orchestration only**. It contains no AI agents and makes no LLM calls.
 
 Built with Vite, React, TypeScript (strict), Tailwind CSS, `react-resizable-panels` and Vitest.
 
-> **Status:** initial scaffold. No real LLM calls or API keys: agent execution will go
-> through a pluggable `AgentProvider` interface backed by a local deterministic mock.
-> The orchestration loop, streaming simulator, shared virtual filesystem and
-> human-in-the-loop interruptions arrive in later milestones.
+## Direction
+
+The project will not use AI agents. The work is done by three parts:
+
+- **Scripted workers**: deterministic, hand-written task runners. Each worker does one
+  defined job and produces an explicit result. No model is involved.
+- **Suspendable scheduler**: runs and orders worker jobs, and can pause, resume and
+  suspend work in progress.
+- **Patch and rollback core**: applies changes as discrete patches and can revert them
+  to a previous state.
+
+The React UI shows panes for these workers and the scheduler, and lets the human start,
+pause, resume or roll back work. The orchestration code stays separate from the UI.
+
+> **Status:** initial scaffold. The current code still uses the "agent" naming from the
+> first draft (`AgentRole`, `AgentProvider`, `AgentPane`). These will be renamed to
+> worker terminology as the scripted workers are added. The scheduler and the
+> patch/rollback core are not implemented yet.
 
 ## Getting started
 
@@ -25,8 +38,8 @@ npm run build      # type-check and build for production
 ```
 src/
   orchestrator/          Pure TS logic (no React/DOM; never imports from ui/)
-    types.ts             AgentRole, AgentConfig, AgentMessage, WorkspaceState, AgentProvider
-    defaultTeam.ts       Seed team: Architect, Driver, QA
+    types.ts             Role, config, message and workspace state types
+    defaultTeam.ts       Seed worker definitions (to be replaced)
     engine.ts            createInitialState, dispatchUserPrompt (stub), messagesForAgent
   ui/                    React shell
     App.tsx
@@ -34,3 +47,9 @@ src/
     components/          TopBar, AgentWorkspace (resizable panes), AgentPane
   tests/                 Vitest specs
 ```
+
+## Planned modules
+
+- `scheduler/`: suspendable job scheduler (queue, pause, resume, suspend)
+- `workers/`: scripted, deterministic task workers
+- `patch/`: patch model, apply, and rollback history
